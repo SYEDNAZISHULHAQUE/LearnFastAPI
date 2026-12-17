@@ -1,8 +1,12 @@
 # 📦 ShelfTrack
 
+<img src="docs/images/how-it-works.png" alt="A shop using ShelfTrack: a delivery adds 10 lamps, the shelf lists every product, a customer buys 3 lamps, and the summary shows what the stock is worth" width="850">
+
 A simple API to manage products and track stock, built with **FastAPI** and **SQLite**.
 
 You can log in, add products, search and edit them, add or remove stock, and see what it is all worth.
+
+**Think of a small shop.** When a delivery arrives, you add stock. When a customer buys something, you remove it. At any time, you can check what is on the shelf and what it is worth. ShelfTrack does each of these with one API request.
 
 <img src="docs/images/swagger-overview.png" alt="Swagger page listing all the ShelfTrack endpoints" width="750">
 
