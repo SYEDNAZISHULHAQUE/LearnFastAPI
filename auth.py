@@ -1,78 +1,57 @@
-from datetime import datetime, timedelta
+"""Password check and JWT access tokens."""
 
-from jose import jwt
-from jose.exceptions import JWTError
+import secrets
+from datetime import datetime, timedelta, timezone
+
+import jwt
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pwdlib import PasswordHash
 
-from fastapi import HTTPException, Depends
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from config import settings
 
-
-SECRET_KEY = "mysecretkey"
 ALGORITHM = "HS256"
 
-# Demo username and password
-USERNAME = "admin"
-PASSWORD = "admin123"
-
 password_hash = PasswordHash.recommended()
-hashed_password = password_hash.hash(PASSWORD)
+admin_password_hash = password_hash.hash(settings.admin_password)
 
-security = HTTPBearer()
-
-
-# Verify username and password
-def authenticate_user(username: str, password: str):
-
-    if username == USERNAME and password_hash.verify(
-        password, hashed_password
-    ):
-        return True
-
-    return False
+bearer_scheme = HTTPBearer()
 
 
-# Generate JWT token
-def create_token(username: str):
-
-    expire = datetime.utcnow() + timedelta(minutes=30)
-
-    data = {
-        "sub": username,
-        "exp": expire
-    }
-
-    token = jwt.encode(data, SECRET_KEY, algorithm=ALGORITHM)
-
-    return token
+def authenticate_user(username: str, password: str) -> bool:
+    # Check both every time, so response time doesn't reveal a valid username.
+    username_ok = secrets.compare_digest(
+        username.encode(), settings.admin_username.encode()
+    )
+    password_ok = password_hash.verify(password, admin_password_hash)
+    return username_ok and password_ok
 
 
-# Verify JWT token
+def create_token(username: str) -> str:
+    expires = datetime.now(timezone.utc) + timedelta(minutes=settings.token_minutes)
+    return jwt.encode(
+        {"sub": username, "exp": expires}, settings.secret_key, algorithm=ALGORITHM
+    )
+
+
 def get_current_user(
-    credentials: HTTPAuthorizationCredentials = Depends(security)
-):
-
-    token = credentials.credentials
-
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+) -> str:
+    invalid_token = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid or expired token",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
     try:
         payload = jwt.decode(
-            token,
-            SECRET_KEY,
-            algorithms=[ALGORITHM]
+            credentials.credentials,
+            settings.secret_key,
+            algorithms=[ALGORITHM],
+            options={"require": ["sub", "exp"]},
         )
+    except jwt.InvalidTokenError:
+        raise invalid_token
 
-        username = payload.get("sub")
-
-        if username != USERNAME:
-            raise HTTPException(
-                status_code=401,
-                detail="Invalid token"
-            )
-
-        return username
-
-    except JWTError:
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid or expired token"
-        )
+    if payload["sub"] != settings.admin_username:
+        raise invalid_token
+    return payload["sub"]
