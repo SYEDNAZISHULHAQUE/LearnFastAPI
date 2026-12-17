@@ -1,6 +1,5 @@
 fastapi
 uvicorn
 sqlalchemy
-pydantic-settings
 pwdlib[argon2]
 PyJWT

@@ -1,25 +1,18 @@
-"""Database engine, base model and per-request session."""
-
-from collections.abc import Iterator
-
 from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.orm import declarative_base, sessionmaker
 
-from config import settings
+# All data is stored in this one file
+DATABASE_URL = "sqlite:///./product.db"
 
-# SQLite blocks use across threads by default, but FastAPI runs sync routes in a pool.
-connect_args = (
-    {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
-)
-
-engine = create_engine(settings.database_url, connect_args=connect_args)
-SessionLocal = sessionmaker(bind=engine, autoflush=False)
+engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+SessionLocal = sessionmaker(bind=engine)
+Base = declarative_base()
 
 
-class Base(DeclarativeBase):
-    pass
-
-
-def get_db() -> Iterator[Session]:
-    with SessionLocal() as db:
+# Opens a database session for one request, then closes it
+def get_db():
+    db = SessionLocal()
+    try:
         yield db
+    finally:
+        db.close()

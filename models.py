@@ -1,16 +1,15 @@
-"""Database tables."""
-
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import Column, Float, Integer, String
 
 from database import Base
 
 
+# The "products" table in the database
 class Product(Base):
     __tablename__ = "products"
 
-    id: Mapped[int] = mapped_column(primary_key=True, index=True)
-    name: Mapped[str]
-    description: Mapped[str | None]
-    price: Mapped[float]
-    quantity: Mapped[int]
-    category: Mapped[str]
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False)
+    description = Column(String)
+    price = Column(Float, nullable=False)
+    quantity = Column(Integer, nullable=False)
+    category = Column(String, nullable=False)
