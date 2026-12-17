@@ -1,8 +1,8 @@
 <div align="center">
 
-# 📦 Product Management API
+# 📦 ShelfTrack
 
-**Manage products, track stock and see what your inventory is worth.**
+**An inventory API to manage products, track stock and see what it is all worth.**
 
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)

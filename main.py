@@ -9,7 +9,7 @@ from routers import inventory, login, products
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
-    title="Product Management API",
+    title="ShelfTrack API",
     description="Manage products, track stock and see what your inventory is worth.",
     version="1.0.0",
 )
@@ -22,4 +22,4 @@ app.include_router(inventory.router)
 @app.get("/", tags=["Status"])
 def home():
     """Check that the API is running."""
-    return {"message": "Product Management API is running", "docs": "/docs"}
+    return {"message": "ShelfTrack API is running", "docs": "/docs"}
